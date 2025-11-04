@@ -47,13 +47,30 @@ const createTables = async () => {
 
     // Announcements table
     await pool.query(`
-      CREATE TABLE announcements (
+      CREATE TABLE IF NOT EXISTS announcements (
        announcement_id SERIAL PRIMARY KEY,
        event_id INT REFERENCES events(event_id) ON DELETE CASCADE,
        title VARCHAR(255) NOT NULL,
        message TEXT NOT NULL,
        visibility VARCHAR(20) CHECK (visibility IN ('public', 'registered')) DEFAULT 'public',
        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+  // Categories table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS categories (
+        category_id SERIAL PRIMARY KEY,
+        name VARCHAR(100) UNIQUE NOT NULL
+      );
+    `);
+
+    // Event-Categories join table (many-to-many relationship)
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS event_categories (
+        event_id INT REFERENCES events(event_id) ON DELETE CASCADE,
+        category_id INT REFERENCES categories(category_id) ON DELETE CASCADE,
+        PRIMARY KEY (event_id, category_id)
       );
     `);
 
